@@ -8,32 +8,48 @@ interface AuthContextType {
   user: User | null;
   roles: string[];
   token: string | null;
+  loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   fetchProfile: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);  
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    if (token) {
-      axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      fetchProfile();
-    }
+    const initializeAuth = async () => {
+      if (token) {
+        try {
+          axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+          await fetchProfile();
+        } catch (error) {
+          console.error('Failed to fetch profile:', error);
+          setToken(null);
+          localStorage.removeItem('token');
+          delete axiosInstance.defaults.headers.common['Authorization'];
+        }
+      }
+      setLoading(false); // Set loading false setelah cek selesai
+    };
+    initializeAuth();
   }, [token]);
 
   const login = async (email: string, password: string) => {
+    setLoading(true);
     const data = await loginUser(email, password);
     setUser(data.user);
     setRoles(data.roles);
+    console.log('Login successful:', data);
     setToken(data.token || null);
     if (data.token) localStorage.setItem('token', data.token);
+    setLoading(false);
   };
 
   const register = async (name: string, email: string, password: string) => {
@@ -44,13 +60,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (data.token) localStorage.setItem('token', data.token);
   };
 
-  const logout = async () => {
+ const logout = async () => {
+    setLoading(true);
     await logoutUser();
     setUser(null);
     setRoles([]);
     setToken(null);
     localStorage.removeItem('token');
     delete axiosInstance.defaults.headers.common['Authorization'];
+    setLoading(false);
   };
 
   const fetchProfile = async () => {
@@ -60,7 +78,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
-    <AuthContext.Provider value={{ user, roles, token, login, logout, register, fetchProfile }}>
+    <AuthContext.Provider value={{ user, roles, token, loading, login, logout, register, fetchProfile }}>
       {children}
     </AuthContext.Provider>
   );

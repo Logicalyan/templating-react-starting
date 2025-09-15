@@ -2,20 +2,24 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '@/components/ui/button';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { AppSidebar } from '@/components/app-sidebar';
+// import { AppBarCharts } from '@/components/AppBarCharts';
+// import { NavUser } from '@/components/nav-user';
 
 export const Home: React.FC = () => {
-  const { user, logout } = useAuth();
+  const {logout } = useAuth();
 
   return (
-    <div className="max-w-3xl mx-auto p-8">
-      <h1 className="text-4xl font-bold mb-6">Welcome, {user?.name ?? 'User'}!</h1>
-      <p className="mb-6 text-lg text-gray-700">
-        This is your dashboard home page. You can customize it as you want.
-      </p>
+    <SidebarProvider>
+      <SidebarInset>
 
-      <Button variant="destructive" onClick={logout}>
+      <AppSidebar/>
+      {/* <AppBarCharts/> */}
+      <Button onClick={logout} className="absolute top-4 right-4">
         Logout
       </Button>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 };
