@@ -8,11 +8,23 @@ import { AppSidebar } from '@/components/app-sidebar';
 // import { NavUser } from '@/components/nav-user';
 
 export const Home: React.FC = () => {
+<<<<<<< HEAD
   const {logout } = useAuth();
 
   return (
     <SidebarProvider>
       <SidebarInset>
+=======
+  const { user, logout, roles } = useAuth();
+
+  return (
+    <div className="max-w-3xl mx-auto p-8">
+      <h1 className="text-4xl font-bold mb-6">Welcome, {user?.name ?? 'User'}!</h1>
+      <h1 className="text-4xl font-bold mb-6">Welcome, {roles?.join(', ') ?? 'Any'}!</h1>
+      <p className="mb-6 text-lg text-gray-700">
+        This is your dashboard home page. You can customize it as you want.
+      </p>
+>>>>>>> ec08592b689b3bd5df46302db539207e98654430
 
       <AppSidebar/>
       {/* <AppBarCharts/> */}
@@ -23,3 +35,5 @@ export const Home: React.FC = () => {
     </SidebarProvider>
   );
 };
+
+export default Home;

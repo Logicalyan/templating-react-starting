@@ -1,8 +1,8 @@
 // src/context/AuthContext.tsx
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import type { User, AuthResponseData } from '../types/user';
+import type { User } from '../types/user';
 import { loginUser, logoutUser, registerUser, fetchUserProfile } from '../api/auth';
-import axiosInstance from '../api/axiosInstance';
+import axiosInstance from '../lib/axiosInstance';
 
 interface AuthContextType {
   user: User | null;
@@ -13,6 +13,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   fetchProfile: () => Promise<void>;
+  isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);  
@@ -24,11 +25,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+<<<<<<< HEAD
     const initializeAuth = async () => {
       if (token) {
         try {
           axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
           await fetchProfile();
+=======
+    const initializeAuth = () => {
+
+      if (token) {
+        try {
+          axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+          fetchProfile();
+>>>>>>> ec08592b689b3bd5df46302db539207e98654430
         } catch (error) {
           console.error('Failed to fetch profile:', error);
           setToken(null);
@@ -60,7 +70,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (data.token) localStorage.setItem('token', data.token);
   };
 
+<<<<<<< HEAD
  const logout = async () => {
+=======
+  const logout = async () => {
+>>>>>>> ec08592b689b3bd5df46302db539207e98654430
     setLoading(true);
     await logoutUser();
     setUser(null);
@@ -78,7 +92,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
+<<<<<<< HEAD
     <AuthContext.Provider value={{ user, roles, token, loading, login, logout, register, fetchProfile }}>
+=======
+    <AuthContext.Provider value={{ user, roles, token, loading, login, logout, register, fetchProfile, isLoading: loading }}>
+>>>>>>> ec08592b689b3bd5df46302db539207e98654430
       {children}
     </AuthContext.Provider>
   );
